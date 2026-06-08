@@ -1,0 +1,57 @@
+{% doc %}
+  Header outline CTA button (e.g. Contact us + arrow).
+
+  @param {object} section - Header section with CTA settings.
+{% enddoc %}
+
+{% liquid
+  assign cta_text = section.settings.header_cta_text | default: 'Contact us'
+  assign cta_link = section.settings.header_cta_link
+  assign icon_source = section.settings.header_cta_icon_source | default: 'theme'
+  assign theme_icon = section.settings.header_cta_theme_icon | default: 'arrow'
+%}
+
+{% if section.settings.show_header_cta and cta_text != blank %}
+  {% capture cta_icon %}
+    {% case icon_source %}
+      {% when 'theme' %}
+        {% case theme_icon %}
+          {% when 'chevron-right' %}
+            {{ 'icon-chevron-right.svg' | inline_asset_content }}
+          {% when 'external' %}
+            {{ 'icon-external.svg' | inline_asset_content }}
+          {% when 'caret' %}
+            {{ 'icon-caret.svg' | inline_asset_content }}
+          {% else %}
+            {{ 'icon-arrow.svg' | inline_asset_content }}
+        {% endcase %}
+      {% when 'custom' %}
+        {% if section.settings.header_cta_custom_svg != blank %}
+          <span class="header-cta-button__custom-icon">
+            {{ section.settings.header_cta_custom_svg }}
+          </span>
+        {% endif %}
+    {% endcase %}
+  {% endcapture %}
+
+  <a
+    class="header-cta-button"
+    {% if cta_link != blank %}
+      href="{{ cta_link }}"
+    {% else %}
+      role="link"
+      aria-disabled="true"
+    {% endif %}
+    {% if section.settings.header_cta_open_in_new_tab and cta_link != blank %}
+      target="_blank"
+      rel="noopener noreferrer"
+    {% endif %}
+  >
+    <span class="header-cta-button__label">{{ cta_text }}</span>
+    {% if icon_source != 'none' and cta_icon != blank %}
+      <span class="header-cta-button__icon svg-wrapper" aria-hidden="true">
+        {{ cta_icon }}
+      </span>
+    {% endif %}
+  </a>
+{% endif %}

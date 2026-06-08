@@ -1,0 +1,534 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero_ERggqD": {
+      "type": "hero",
+      "blocks": {
+        "group_wdT44H": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "flex-end",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 18,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "link": "",
+            "open_in_new_tab": false,
+            "placeholder": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "group_Gjfe6K": {
+              "type": "group",
+              "name": "t:names.group",
+              "settings": {
+                "content_direction": "column",
+                "vertical_on_mobile": true,
+                "horizontal_alignment": "flex-start",
+                "vertical_alignment": "center",
+                "align_baseline": false,
+                "horizontal_alignment_flex_direction_column": "flex-start",
+                "vertical_alignment_flex_direction_column": "center",
+                "gap": 6,
+                "width": "custom",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "custom_height": 100,
+                "inherit_color_scheme": true,
+                "color_scheme": "",
+                "background_media": "none",
+                "video_position": "cover",
+                "background_image_position": "cover",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
+                "link": "",
+                "open_in_new_tab": false,
+                "placeholder": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {
+                "text_cAqdHf": {
+                  "type": "text",
+                  "name": "t:names.text",
+                  "settings": {
+                    "text": "<p><em>Introducing</em></p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "h6",
+                    "font": "var(--font-accent--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "text_er8Da9": {
+                  "type": "text",
+                  "name": "t:names.heading",
+                  "settings": {
+                    "text": "<h2>New arrivals</h2>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "h2",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "text_cAqdHf",
+                "text_er8Da9"
+              ]
+            },
+            "text_mmjKE3": {
+              "type": "text",
+              "name": "t:names.text",
+              "settings": {
+                "text": "<p>We make things that work better and last longer. Our products solve real problems with clean design and honest materials.</p>",
+                "width": "fit-content",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "color": "var(--color-foreground)",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "group_Gjfe6K",
+            "text_mmjKE3"
+          ]
+        }
+      },
+      "block_order": [
+        "group_wdT44H"
+      ],
+      "name": "t:names.hero_bottom_aligned",
+      "settings": {
+        "media_type_1": "image",
+        "image_1": "shopify://shop_images/create-hero-banner-image-where-the-person-is-using-snowboarding.png",
+        "media_type_2": "image",
+        "stack_media_on_mobile": false,
+        "custom_mobile_media": false,
+        "media_type_1_mobile": "image",
+        "media_type_2_mobile": "image",
+        "link": "",
+        "open_in_new_tab": false,
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "flex-end",
+        "gap": 16,
+        "section_width": "page-width",
+        "section_height": "large",
+        "section_height_custom": 50,
+        "color_scheme": "scheme-5",
+        "toggle_overlay": true,
+        "overlay_color": "#00000026",
+        "overlay_style": "gradient",
+        "gradient_direction": "to top",
+        "blurred_reflection": false,
+        "reflection_opacity": 75,
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "banner_slider_7Yza8J": {
+      "type": "banner-slider",
+      "blocks": {
+        "slide_nnexjB": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/3255738d8e0a4f8b807a5a6235350d3b78539454.jpg",
+            "mobile_image": "shopify://shop_images/pexels-tim-mossholder-974314_1.png",
+            "fallback_bg": "rgba(0,0,0,0)",
+            "custom_overlay": false,
+            "overlay_color_custom": "#000000",
+            "overlay_opacity_custom": 35,
+            "eyebrow": "Welcome To TenTwenty Farms",
+            "heading": "From our Farms to your hands",
+            "custom_heading_color": false,
+            "heading_color_custom": "#ffffff",
+            "subtext": "",
+            "btn1_label": "",
+            "btn1_link": "",
+            "btn2_label": "",
+            "btn2_link": ""
+          }
+        },
+        "slide_L96w8G": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/theme_cover_image.jpg",
+            "fallback_bg": "rgba(0,0,0,0)",
+            "custom_overlay": false,
+            "overlay_color_custom": "#000000",
+            "overlay_opacity_custom": 35,
+            "eyebrow": "Discover",
+            "heading": "Our Snowboards",
+            "custom_heading_color": false,
+            "heading_color_custom": "#ffffff",
+            "subtext": "",
+            "btn1_label": "Explore",
+            "btn1_link": "shopify://collections/hydrogen",
+            "btn2_label": "",
+            "btn2_link": ""
+          }
+        },
+        "slide_hMb4PG": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/240815_Calzuro_2426_159fcca5-aeb0-48d0-8df7-85e11871dcbe.jpg",
+            "fallback_bg": "#111111",
+            "custom_overlay": false,
+            "overlay_color_custom": "#000000",
+            "overlay_opacity_custom": 35,
+            "eyebrow": "",
+            "heading": "Your Headline Here",
+            "custom_heading_color": false,
+            "heading_color_custom": "#ffffff",
+            "subtext": "",
+            "btn1_label": "",
+            "btn1_link": "",
+            "btn2_label": "",
+            "btn2_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_nnexjB",
+        "slide_L96w8G",
+        "slide_hMb4PG"
+      ],
+      "name": "Banner Slider",
+      "settings": {
+        "desktop_height": 620,
+        "mobile_height": 460,
+        "image_fit": "cover",
+        "image_position": "center center",
+        "section_margin_top": 52,
+        "section_margin_bottom": 0,
+        "section_border_radius": 0,
+        "transition_speed": 900,
+        "autoplay": true,
+        "autoplay_speed": 6,
+        "pause_on_hover": false,
+        "loop": true,
+        "overlay_color": "#000000",
+        "overlay_opacity": 35,
+        "font_family": "inherit",
+        "heading_tag": "h2",
+        "enable_text_reveal": true,
+        "text_reveal_duration": 1200,
+        "text_reveal_stagger": 120,
+        "heading_font_size": 56,
+        "heading_font_size_mobile": 32,
+        "heading_font_weight": "700",
+        "heading_line_height": "1.1",
+        "heading_max_width": 640,
+        "heading_color": "#ffffff",
+        "eyebrow_font_size": 13,
+        "eyebrow_font_weight": "400",
+        "eyebrow_color": "#ffffff",
+        "eyebrow_letter_spacing": 2,
+        "eyebrow_text_transform": "none",
+        "subtext_font_size": 17,
+        "subtext_color": "#eeeeee",
+        "subtext_max_width": 520,
+        "content_vertical_align": "center",
+        "content_horizontal_align": "flex-start",
+        "text_align": "left",
+        "content_padding_vertical": 45,
+        "content_padding_horizontal": 60,
+        "button_font_size": 13,
+        "button_font_weight": "600",
+        "button_letter_spacing": 1,
+        "button_text_transform": "uppercase",
+        "button_padding_v": 14,
+        "button_padding_h": 32,
+        "button_border_radius": 0,
+        "button_justify": "flex-start",
+        "primary_btn_bg": "#ffffff",
+        "primary_btn_text": "#000000",
+        "primary_btn_border": "#ffffff",
+        "primary_btn_bg_hover": "#000000",
+        "primary_btn_text_hover": "#ffffff",
+        "primary_btn_border_hover": "#000000",
+        "secondary_btn_bg": "rgba(0,0,0,0)",
+        "secondary_btn_text": "#ffffff",
+        "secondary_btn_border": "#ffffff",
+        "secondary_btn_bg_hover": "#ffffff",
+        "secondary_btn_text_hover": "#000000",
+        "secondary_btn_border_hover": "#ffffff",
+        "thumb_width": 100,
+        "thumb_height": 80,
+        "nav_bottom_offset": 32,
+        "thumb_label_text": "Next",
+        "thumb_label_color": "#ffffff",
+        "thumb_label_font_size": 13,
+        "thumb_label_font_weight": "400",
+        "thumb_label_letter_spacing": 1,
+        "thumb_label_text_transform": "none",
+        "thumb_border_width": 3,
+        "thumb_border_offset": 8,
+        "thumb_border_radius": 2,
+        "thumb_border_color": "#ffffff",
+        "thumb_border_track_color": "#ffffff",
+        "counter_color": "#ffffff",
+        "counter_font_size": 14,
+        "counter_font_weight": "300",
+        "counter_line_width": 48
+      }
+    },
+    "editorial_blend_slider_RKYDbW": {
+      "type": "editorial-blend-slider",
+      "blocks": {
+        "slide_9dWEi3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/8f78f5452c06cf20973a3a45f5be4b527cd28d57.png",
+            "slide_heading": "Client 1",
+            "slide_subtext": "Dubai, United Arab Emirates",
+            "slide_richtext": "<p>Description</p>"
+          }
+        },
+        "slide_dMBAtb": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/FullSizeRender_25e366d3-d006-4514-8f19-5f7a4a9c9963.jpg",
+            "slide_heading": "Client 2",
+            "slide_subtext": "Goa, India",
+            "slide_richtext": "<p>Description</p>"
+          }
+        },
+        "slide_K7V846": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/pexels-christian-diokno-3841338_1.png",
+            "slide_heading": "Client 3",
+            "slide_subtext": "Kuwait, United Arab Emirates",
+            "slide_richtext": ""
+          }
+        },
+        "slide_rERK8X": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/image_41.png",
+            "slide_heading": "Client 4",
+            "slide_subtext": "Pune, India",
+            "slide_richtext": ""
+          }
+        },
+        "slide_PPKKh8": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/marbella_beach_shorts.jpg",
+            "slide_heading": "client 5",
+            "slide_subtext": "Dubai, United Arab Emirates",
+            "slide_richtext": ""
+          }
+        },
+        "slide_BLmVWd": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/kyrgies-indoor-wool-slides-559395.jpg",
+            "slide_heading": "client 6",
+            "slide_subtext": "Dubai, United Arab Emirates",
+            "slide_richtext": ""
+          }
+        },
+        "slide_9hTz6r": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/kyrgies-indoor-wool-slides-416554.jpg",
+            "slide_heading": "client 7",
+            "slide_subtext": "Dubai, United Arab Emirates",
+            "slide_richtext": ""
+          }
+        }
+      },
+      "block_order": [
+        "slide_9dWEi3",
+        "slide_dMBAtb",
+        "slide_K7V846",
+        "slide_rERK8X",
+        "slide_PPKKh8",
+        "slide_BLmVWd",
+        "slide_9hTz6r"
+      ],
+      "name": "Editorial blend slider",
+      "settings": {
+        "static_heading": "Quality Products",
+        "static_richtext": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>",
+        "static_heading_tag": "h2",
+        "enable_text_reveal": true,
+        "text_reveal_duration": 900,
+        "text_reveal_stagger": 80,
+        "section_width": "page-width",
+        "container_width": 1440,
+        "initial_slide": 2,
+        "show_nav_arrows": true,
+        "slides_visible": 3,
+        "slides_visible_mobile": 1,
+        "slide_gap": 16,
+        "arc_radius": 110,
+        "arc_spread": 22,
+        "arc_radius_mobile": 80,
+        "arc_spread_mobile": 32,
+        "side_scale": 80,
+        "side_opacity": 100,
+        "transition_duration": 600,
+        "drag_threshold": 48,
+        "show_lens": true,
+        "lens_label": "< >",
+        "lens_size": 96,
+        "lens_bg": "#ffffff",
+        "lens_text_color": "#111111",
+        "lens_font_size": 18,
+        "lens_font_weight": "600",
+        "lens_letter_spacing": 0.5,
+        "lens_text_transform": "none",
+        "lens_blend_mode": "difference",
+        "autoplay": false,
+        "autoplay_speed": 5,
+        "pause_on_hover": true,
+        "loop": true,
+        "aspect_ratio_desktop": "4 / 5",
+        "aspect_ratio_mobile": "4 / 5",
+        "image_fit": "cover",
+        "image_position": "center center",
+        "image_radius": 0,
+        "image_fallback_bg": "#e8e8e8",
+        "stage_padding_top": 8,
+        "stage_padding_bottom": 8,
+        "dynamic_heading_tag": "h3",
+        "text_align": "center",
+        "font_family": "inherit",
+        "text_color": "#111111",
+        "padding_horizontal": 24,
+        "margin_top": 52,
+        "margin_bottom": 52,
+        "static_gap": 32,
+        "dynamic_gap": 28,
+        "dynamic_min_height": 80,
+        "static_heading_size": 40,
+        "static_heading_size_mobile": 28,
+        "static_heading_weight": "600",
+        "static_heading_line_height": 1.2,
+        "static_heading_letter_spacing": 0,
+        "static_heading_gap": 12,
+        "static_heading_color": "#111111",
+        "static_richtext_size": 16,
+        "static_richtext_size_mobile": 15,
+        "static_richtext_line_height": 1.6,
+        "static_richtext_color": "#555555",
+        "static_richtext_max_width": 640,
+        "dynamic_heading_size": 28,
+        "dynamic_heading_size_mobile": 22,
+        "dynamic_heading_weight": "600",
+        "dynamic_heading_line_height": 1.3,
+        "dynamic_heading_letter_spacing": 0,
+        "dynamic_heading_gap": 10,
+        "dynamic_heading_color": "#111111",
+        "dynamic_subtext_size": 14,
+        "dynamic_subtext_size_mobile": 13,
+        "dynamic_subtext_color": "#888888",
+        "dynamic_richtext_size": 15,
+        "dynamic_richtext_line_height": 1.6,
+        "dynamic_richtext_color": "#555555",
+        "dynamic_richtext_max_width": 640
+      }
+    }
+  },
+  "order": [
+    "hero_ERggqD",
+    "banner_slider_7Yza8J",
+    "editorial_blend_slider_RKYDbW"
+  ]
+}

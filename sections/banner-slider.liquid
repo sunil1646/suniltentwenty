@@ -1,0 +1,1736 @@
+{% comment %}
+  Banner Slider — Split Curtain Transition + Thumbnail Navigator
+  Exact recreation of reference video:
+  - Vertical centre-split: top half slides up, bottom half slides down
+  - Next-slide thumbnail (bottom-left) with "Next" overlay
+  - SVG border progress around thumbnail
+  - Slide counter: 01 ─── 04
+{% endcomment %}
+
+<style>
+  /* ─── Reset & Wrapper ─────────────────────────────────────── */
+  .bs-{{ section.id }} *,
+  .bs-{{ section.id }} *::before,
+  .bs-{{ section.id }} *::after { box-sizing: border-box; }
+
+  .bs-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    height: {{ section.settings.desktop_height }}px;
+    margin-top: {{ section.settings.section_margin_top }}px;
+    margin-bottom: {{ section.settings.section_margin_bottom }}px;
+    border-radius: {{ section.settings.section_border_radius }}px;
+    font-family: {{ section.settings.font_family }};
+    background: #000;
+    --bs-reveal-duration: {{ section.settings.text_reveal_duration }}ms;
+    --bs-reveal-stagger: {{ section.settings.text_reveal_stagger }}ms;
+  }
+
+  @media (max-width: 768px) {
+    .bs-{{ section.id }} { height: {{ section.settings.mobile_height }}px; }
+  }
+
+  /* ─── Slide Stack ─────────────────────────────────────────── */
+  .bs-{{ section.id }} .bs-slides {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bs-{{ section.id }} .bs-slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    z-index: 0;
+  }
+
+  .bs-{{ section.id }} .bs-slide.is-active {
+    visibility: visible;
+    z-index: 2;
+  }
+
+  /* The slide is clipped into top and bottom halves for the split effect */
+  .bs-{{ section.id }} .bs-slide-half {
+    position: absolute;
+    left: 0; right: 0;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .bs-{{ section.id }} .bs-slide-half.top {
+    top: 0;
+    height: 50%;
+  }
+
+  .bs-{{ section.id }} .bs-slide-half.bot {
+    bottom: 0;
+    height: 50%;
+  }
+
+  /* Image fills the full slide height inside each half-clip */
+  .bs-{{ section.id }} .bs-slide-half .bs-img-wrap {
+    position: absolute;
+    left: 0; right: 0;
+    height: 200%; /* double height so each half shows correct portion */
+    will-change: transform;
+    transform: scale(1.0);
+    transform-origin: 50% 50%;
+  }
+
+  .bs-{{ section.id }} .bs-slide-half.top .bs-img-wrap { top: 0; }
+  .bs-{{ section.id }} .bs-slide-half.bot .bs-img-wrap { bottom: 0; }
+
+  .bs-{{ section.id }} .bs-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: {{ section.settings.image_fit }};
+    object-position: {{ section.settings.image_position }};
+    display: block;
+  }
+
+  /* fallback div also needs to fill */
+  .bs-{{ section.id }} .bs-img-wrap > div.bs-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bs-{{ section.id }} .bs-img.is-desktop { display: block; }
+  .bs-{{ section.id }} .bs-img.is-mobile  { display: none;  }
+
+  @media (max-width: 768px) {
+    .bs-{{ section.id }} .bs-img.is-desktop { display: none;  }
+    .bs-{{ section.id }} .bs-img.is-mobile  { display: block; }
+  }
+
+  /* ─── Overlay ─────────────────────────────────────────────── */
+  .bs-{{ section.id }} .bs-overlay {
+    position: absolute;
+    inset: 0;
+    background: {{ section.settings.overlay_color }};
+    opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ─── Slide Content ───────────────────────────────────────── */
+  .bs-{{ section.id }} .bs-content {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: {{ section.settings.content_vertical_align }};
+    align-items: {{ section.settings.content_horizontal_align }};
+    padding: {{ section.settings.content_padding_vertical }}px {{ section.settings.content_padding_horizontal }}px;
+    padding-bottom: calc({{ section.settings.content_padding_vertical }}px + 120px);
+    text-align: {{ section.settings.text_align }};
+    pointer-events: none;
+  }
+
+  .bs-{{ section.id }} .bs-eyebrow {
+    font-size: {{ section.settings.eyebrow_font_size }}px;
+    font-weight: {{ section.settings.eyebrow_font_weight }};
+    color: {{ section.settings.eyebrow_color }};
+    letter-spacing: {{ section.settings.eyebrow_letter_spacing }}px;
+    text-transform: {{ section.settings.eyebrow_text_transform }};
+    margin: 0 0 10px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+  }
+
+  .bs-{{ section.id }} .bs-heading {
+    font-size: {{ section.settings.heading_font_size }}px;
+    font-weight: {{ section.settings.heading_font_weight }};
+    color: {{ section.settings.heading_color }};
+    line-height: {{ section.settings.heading_line_height }};
+    margin: 0 0 20px;
+    max-width: {{ section.settings.heading_max_width }}px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.7s ease 0.45s, transform 0.7s ease 0.45s;
+  }
+
+  @media (max-width: 768px) {
+    .bs-{{ section.id }} .bs-heading { font-size: {{ section.settings.heading_font_size_mobile }}px; }
+    .bs-{{ section.id }} .bs-eyebrow { font-size: {{ section.settings.eyebrow_font_size | minus: 2 }}px; }
+  }
+
+  .bs-{{ section.id }} .bs-subtext {
+    font-size: {{ section.settings.subtext_font_size }}px;
+    color: {{ section.settings.subtext_color }};
+    margin: 0 0 28px;
+    max-width: {{ section.settings.subtext_max_width }}px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.6s ease 0.55s, transform 0.6s ease 0.55s;
+  }
+
+  .bs-{{ section.id }} .bs-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: {{ section.settings.button_justify }};
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.6s ease 0.65s, transform 0.6s ease 0.65s;
+    pointer-events: none;
+  }
+
+  /* Animate content in when slide is active */
+  .bs-{{ section.id }} .bs-slide.is-active .bs-eyebrow,
+  .bs-{{ section.id }} .bs-slide.is-active .bs-heading,
+  .bs-{{ section.id }} .bs-slide.is-active .bs-subtext,
+  .bs-{{ section.id }} .bs-slide.is-active .bs-buttons {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .bs-{{ section.id }} .bs-slide.is-active .bs-buttons {
+    pointer-events: all;
+  }
+
+  /* ─── Scroll reveal (KCA-style: lines rise from below) ───────────────── */
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-eyebrow,
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-heading,
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-subtext,
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-buttons {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-content[data-bs-reveal] .bs-reveal-line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-content[data-bs-reveal] .bs-reveal-line__inner {
+    display: block;
+    transform: translateY(110%);
+    will-change: transform;
+  }
+
+  .bs-{{ section.id }}[data-text-reveal='true'] .bs-content[data-bs-reveal].is-revealed .bs-reveal-line__inner {
+    transform: translateY(0);
+    transition: transform var(--bs-reveal-duration) cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--bs-line-i, 0) * var(--bs-reveal-stagger));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bs-{{ section.id }}[data-text-reveal='true'] .bs-content[data-bs-reveal] .bs-reveal-line__inner {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Buttons */
+  .bs-{{ section.id }} .btn-p {
+    display: inline-block;
+    padding: {{ section.settings.button_padding_v }}px {{ section.settings.button_padding_h }}px;
+    background: {{ section.settings.primary_btn_bg }};
+    color: {{ section.settings.primary_btn_text }};
+    font-size: {{ section.settings.button_font_size }}px;
+    font-weight: {{ section.settings.button_font_weight }};
+    letter-spacing: {{ section.settings.button_letter_spacing }}px;
+    text-transform: {{ section.settings.button_text_transform }};
+    text-decoration: none;
+    border: 2px solid {{ section.settings.primary_btn_border }};
+    border-radius: {{ section.settings.button_border_radius }}px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .bs-{{ section.id }} .btn-p:hover {
+    background: {{ section.settings.primary_btn_bg_hover }};
+    color: {{ section.settings.primary_btn_text_hover }};
+    border-color: {{ section.settings.primary_btn_border_hover }};
+  }
+  .bs-{{ section.id }} .btn-s {
+    display: inline-block;
+    padding: {{ section.settings.button_padding_v }}px {{ section.settings.button_padding_h }}px;
+    background: {{ section.settings.secondary_btn_bg }};
+    color: {{ section.settings.secondary_btn_text }};
+    font-size: {{ section.settings.button_font_size }}px;
+    font-weight: {{ section.settings.button_font_weight }};
+    letter-spacing: {{ section.settings.button_letter_spacing }}px;
+    text-transform: {{ section.settings.button_text_transform }};
+    text-decoration: none;
+    border: 2px solid {{ section.settings.secondary_btn_border }};
+    border-radius: {{ section.settings.button_border_radius }}px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .bs-{{ section.id }} .btn-s:hover {
+    background: {{ section.settings.secondary_btn_bg_hover }};
+    color: {{ section.settings.secondary_btn_text_hover }};
+    border-color: {{ section.settings.secondary_btn_border_hover }};
+  }
+
+  /* ─── Bottom Navigator ────────────────────────────────────── */
+  .bs-{{ section.id }} .bs-nav {
+    position: absolute;
+    bottom: {{ section.settings.nav_bottom_offset }}px;
+    left: {{ section.settings.content_padding_horizontal }}px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* Thumbnail container */
+  .bs-{{ section.id }} .bs-thumb {
+    position: relative;
+    width: {{ section.settings.thumb_width }}px;
+    height: {{ section.settings.thumb_height }}px;
+    cursor: pointer;
+    flex-shrink: 0;
+    /* no overflow:hidden — SVG border must extend outside */
+  }
+
+  /* Inner clip so images don't bleed outside thumb bounds */
+  .bs-{{ section.id }} .bs-thumb-inner {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* Thumbnail image */
+  .bs-{{ section.id }} .bs-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* "Next" overlay on thumbnail */
+  .bs-{{ section.id }} .bs-thumb-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.28);
+    color: {{ section.settings.thumb_label_color }};
+    font-size: {{ section.settings.thumb_label_font_size }}px;
+    font-weight: {{ section.settings.thumb_label_font_weight }};
+    letter-spacing: {{ section.settings.thumb_label_letter_spacing }}px;
+    text-transform: {{ section.settings.thumb_label_text_transform }};
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .bs-{{ section.id }} .bs-thumb:hover .bs-thumb-label { opacity: 1; }
+
+  /* SVG border progress ring around thumbnail */
+  .bs-{{ section.id }} .bs-thumb-svg {
+    position: absolute;
+    /* sized and positioned entirely by JS to avoid % calc issues */
+    pointer-events: none;
+    overflow: visible;
+    top: 0; left: 0;
+    z-index: 5;
+  }
+
+  .bs-{{ section.id }} .bs-thumb-track {
+    fill: none;
+    stroke: {{ section.settings.thumb_border_track_color }};
+    stroke-width: {{ section.settings.thumb_border_width }};
+    opacity: 0.3;
+  }
+
+  .bs-{{ section.id }} .bs-thumb-progress {
+    fill: none;
+    stroke: {{ section.settings.thumb_border_color }};
+    stroke-width: {{ section.settings.thumb_border_width }};
+    stroke-linecap: butt;
+    transition: stroke-dashoffset 0.1s linear;
+  }
+
+  /* Counter */
+  .bs-{{ section.id }} .bs-counter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: {{ section.settings.counter_color }};
+    font-size: {{ section.settings.counter_font_size }}px;
+    font-weight: {{ section.settings.counter_font_weight }};
+    letter-spacing: 1px;
+    user-select: none;
+  }
+
+  .bs-{{ section.id }} .bs-counter-line {
+    width: {{ section.settings.counter_line_width }}px;
+    height: 1px;
+    background: {{ section.settings.counter_color }};
+    opacity: 0.5;
+  }
+
+  .bs-{{ section.id }} .bs-counter-current { opacity: 1; }
+  .bs-{{ section.id }} .bs-counter-total   { opacity: 0.5; }
+</style>
+
+<div
+  class="bs-{{ section.id }}"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+  data-pause-hover="{{ section.settings.pause_on_hover }}"
+  data-loop="{{ section.settings.loop }}"
+  data-transition="{{ section.settings.transition_speed }}"
+  data-text-reveal="{% if section.settings.enable_text_reveal %}true{% else %}false{% endif %}"
+>
+  <div class="bs-slides">
+    {% for block in section.blocks %}
+      {% assign idx = forloop.index0 %}
+      <div
+        class="bs-slide{% if forloop.first %} is-active{% endif %}"
+        data-index="{{ idx }}"
+        {{ block.shopify_attributes }}
+      >
+        {% comment %} Top half {% endcomment %}
+        <div class="bs-slide-half top">
+          <div class="bs-img-wrap">
+            {% if block.settings.image != blank %}
+              <img class="bs-img is-desktop"
+                src="{{ block.settings.image | img_url: 'master' }}"
+                alt="{{ block.settings.image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% else %}
+              <div class="bs-img is-desktop" style="background:{{ block.settings.fallback_bg }};"></div>
+            {% endif %}
+            {% if block.settings.mobile_image != blank %}
+              <img class="bs-img is-mobile"
+                src="{{ block.settings.mobile_image | img_url: 'master' }}"
+                alt="{{ block.settings.mobile_image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% elsif block.settings.image != blank %}
+              <img class="bs-img is-mobile"
+                src="{{ block.settings.image | img_url: 'master' }}"
+                alt="{{ block.settings.image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% else %}
+              <div class="bs-img is-mobile" style="background:{{ block.settings.fallback_bg }};"></div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% comment %} Bottom half {% endcomment %}
+        <div class="bs-slide-half bot">
+          <div class="bs-img-wrap">
+            {% if block.settings.image != blank %}
+              <img class="bs-img is-desktop"
+                src="{{ block.settings.image | img_url: 'master' }}"
+                alt="{{ block.settings.image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% else %}
+              <div class="bs-img is-desktop" style="background:{{ block.settings.fallback_bg }};"></div>
+            {% endif %}
+            {% if block.settings.mobile_image != blank %}
+              <img class="bs-img is-mobile"
+                src="{{ block.settings.mobile_image | img_url: 'master' }}"
+                alt="{{ block.settings.mobile_image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% elsif block.settings.image != blank %}
+              <img class="bs-img is-mobile"
+                src="{{ block.settings.image | img_url: 'master' }}"
+                alt="{{ block.settings.image.alt | default: block.settings.heading }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% else %}
+              <div class="bs-img is-mobile" style="background:{{ block.settings.fallback_bg }};"></div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% comment %} Overlay {% endcomment %}
+        {% if block.settings.custom_overlay %}
+          <div class="bs-overlay" style="background:{{ block.settings.overlay_color_custom }};opacity:{{ block.settings.overlay_opacity_custom | divided_by: 100.0 }};"></div>
+        {% else %}
+          <div class="bs-overlay"></div>
+        {% endif %}
+
+        {% comment %} Content {% endcomment %}
+        <div
+          class="bs-content"
+          {% if section.settings.enable_text_reveal %}
+            data-bs-reveal
+          {% endif %}
+        >
+          {% if block.settings.eyebrow != blank %}
+            <p class="bs-eyebrow">{{ block.settings.eyebrow }}</p>
+          {% endif %}
+          {% if block.settings.heading != blank %}
+            <{{ section.settings.heading_tag }} class="bs-heading"
+              {% if block.settings.custom_heading_color %}style="color:{{ block.settings.heading_color_custom }};"{% endif %}>
+              {{ block.settings.heading }}
+            </{{ section.settings.heading_tag }}>
+          {% endif %}
+          {% if block.settings.subtext != blank %}
+            <p class="bs-subtext">{{ block.settings.subtext }}</p>
+          {% endif %}
+          <div class="bs-buttons">
+            {% if block.settings.btn1_label != blank %}
+              <a href="{{ block.settings.btn1_link }}" class="btn-p">{{ block.settings.btn1_label }}</a>
+            {% endif %}
+            {% if block.settings.btn2_label != blank %}
+              <a href="{{ block.settings.btn2_link }}" class="btn-s">{{ block.settings.btn2_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+
+  {% comment %} Bottom Navigator: Thumbnail + Counter {% endcomment %}
+  <div class="bs-nav">
+
+    {% comment %} Thumbnail of next slide {% endcomment %}
+    <div class="bs-thumb" id="bs-thumb-{{ section.id }}">
+
+      {% comment %} Inner clip div — images + label clip to thumb bounds; SVG sits outside {% endcomment %}
+      <div class="bs-thumb-inner">
+        {% comment %} Render all next images; JS will swap visibility {% endcomment %}
+        {% for block in section.blocks %}
+          {% assign thumb_src = '' %}
+          {% if block.settings.image != blank %}
+            {% assign thumb_src = block.settings.image | img_url: '400x300', crop: 'center' %}
+          {% endif %}
+          <img
+            class="bs-thumb-img"
+            src="{{ thumb_src | default: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }}"
+            alt="Next slide thumbnail"
+            data-slide-index="{{ forloop.index0 }}"
+            style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.4s ease;"
+          >
+        {% endfor %}
+
+        <div class="bs-thumb-label">{{ section.settings.thumb_label_text }}</div>
+      </div>
+
+      {% comment %} SVG border progress — sized/positioned by JS {% endcomment %}
+      <svg class="bs-thumb-svg" id="bs-svg-{{ section.id }}"
+        data-offset="{{ section.settings.thumb_border_offset }}"
+        data-radius="{{ section.settings.thumb_border_radius }}">
+        <rect class="bs-thumb-track" id="bs-track-{{ section.id }}" />
+        <rect class="bs-thumb-progress" id="bs-prog-{{ section.id }}" />
+      </svg>
+
+    </div>
+
+    {% comment %} Counter {% endcomment %}
+    <div class="bs-counter">
+      <span class="bs-counter-current" id="bs-cur-{{ section.id }}">01</span>
+      <div class="bs-counter-line"></div>
+      <span class="bs-counter-total">{{ section.blocks.size | prepend: '0' | slice: -2, 2 }}</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var sid = '{{ section.id }}';
+  var wrap = document.querySelector('.bs-' + sid);
+  if (!wrap) return;
+
+  var slides       = Array.from(wrap.querySelectorAll('.bs-slide'));
+  var thumbImgs    = Array.from(wrap.querySelectorAll('.bs-thumb-img'));
+  var counterEl    = wrap.querySelector('#bs-cur-' + sid);
+  var progRect     = wrap.querySelector('#bs-prog-' + sid);
+  var svgEl        = wrap.querySelector('#bs-svg-' + sid);
+  var thumbEl      = wrap.querySelector('#bs-thumb-' + sid);
+
+  var total        = slides.length;
+  var current      = 0;
+  var isAnimating  = false;
+  var autoTimer    = null;
+  var rafTimer     = null;
+  var progStart    = null;
+
+  var SPEED     = parseInt(wrap.dataset.speed)      || 5000;
+  var TRANS     = parseInt(wrap.dataset.transition) || 800;
+  var doAuto    = wrap.dataset.autoplay  === 'true';
+  var doLoop    = wrap.dataset.loop      === 'true';
+  var pauseHov  = wrap.dataset.pauseHover === 'true';
+  var doTextReveal = wrap.dataset.textReveal === 'true';
+  var hasRevealedBanner = false;
+
+  function splitHeadingLines(el) {
+    if (!el || el.dataset.revealPrepared) return;
+    el.dataset.revealPrepared = 'true';
+
+    if (/<br\s*\/?>/i.test(el.innerHTML)) {
+      var parts = el.innerHTML.split(/<br\s*\/?>/gi);
+      el.innerHTML = '';
+      parts.forEach(function (html, i) {
+        if (!html.trim() && i === parts.length - 1) return;
+        var line = document.createElement('span');
+        line.className = 'bs-reveal-line';
+        line.style.setProperty('--bs-line-i', String(i));
+        var inner = document.createElement('span');
+        inner.className = 'bs-reveal-line__inner';
+        inner.innerHTML = html.trim();
+        line.appendChild(inner);
+        el.appendChild(line);
+      });
+      return;
+    }
+
+    var text = (el.textContent || '').trim();
+    if (!text) return;
+
+    var words = text.split(/\s+/);
+    el.textContent = '';
+    var wordSpans = words.map(function (word) {
+      var span = document.createElement('span');
+      span.textContent = word + ' ';
+      span.style.display = 'inline';
+      el.appendChild(span);
+      return span;
+    });
+
+    // Force layout so offsetTop is correct
+    void el.offsetWidth;
+
+    var lines = [];
+    var currentLine = [];
+    var lastTop = null;
+    wordSpans.forEach(function (span) {
+      var top = span.offsetTop;
+      if (lastTop !== null && top > lastTop + 1) {
+        lines.push(currentLine);
+        currentLine = [];
+      }
+      currentLine.push(span);
+      lastTop = top;
+    });
+    if (currentLine.length) lines.push(currentLine);
+
+    el.textContent = '';
+    lines.forEach(function (lineSpans, i) {
+      var line = document.createElement('span');
+      line.className = 'bs-reveal-line';
+      line.style.setProperty('--bs-line-i', String(i));
+      var inner = document.createElement('span');
+      inner.className = 'bs-reveal-line__inner';
+      lineSpans.forEach(function (s) {
+        inner.appendChild(s);
+      });
+      line.appendChild(inner);
+      el.appendChild(line);
+    });
+  }
+
+  function wrapBlockAsLine(el, index) {
+    if (!el || el.dataset.revealPrepared) return;
+    el.dataset.revealPrepared = 'true';
+    if (!(el.textContent || '').trim() && !el.querySelector('a, button')) return;
+
+    var line = document.createElement('span');
+    line.className = 'bs-reveal-line';
+    line.style.setProperty('--bs-line-i', String(index));
+    var inner = document.createElement('span');
+    inner.className = 'bs-reveal-line__inner';
+    inner.innerHTML = el.innerHTML;
+    el.innerHTML = '';
+    line.appendChild(inner);
+    el.appendChild(line);
+  }
+
+  function prepareTextReveal() {
+    if (!doTextReveal) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slides.forEach(function (slide) {
+      var content = slide.querySelector('.bs-content[data-bs-reveal]');
+      if (!content) return;
+      if (!content.dataset.originalHtml) content.dataset.originalHtml = content.innerHTML;
+      var lineIndex = 0;
+      var eyebrow = content.querySelector('.bs-eyebrow');
+      var heading = content.querySelector('.bs-heading');
+      var subtext = content.querySelector('.bs-subtext');
+      var buttons = content.querySelector('.bs-buttons');
+
+      wrapBlockAsLine(eyebrow, lineIndex++);
+      splitHeadingLines(heading);
+      if (heading && heading.querySelectorAll('.bs-reveal-line').length) {
+        lineIndex += heading.querySelectorAll('.bs-reveal-line').length;
+      }
+      wrapBlockAsLine(subtext, lineIndex++);
+      wrapBlockAsLine(buttons, lineIndex++);
+    });
+  }
+
+  function revealActiveContent() {
+    if (!doTextReveal) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!hasRevealedBanner) return;
+    var activeSlide = slides[current];
+    if (!activeSlide) return;
+    var content = activeSlide.querySelector('.bs-content[data-bs-reveal]');
+    if (content) content.classList.add('is-revealed');
+  }
+
+  function observeBannerReveal() {
+    if (!doTextReveal) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hasRevealedBanner = true;
+      revealActiveContent();
+      return;
+    }
+
+    var obs = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          hasRevealedBanner = true;
+          revealActiveContent();
+          obs.disconnect();
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    obs.observe(wrap);
+  }
+
+  /* ── Size SVG and compute perimeter from thumb dimensions ── */
+  var perimeter = 0;
+  var trackRect = wrap.querySelector('#bs-track-' + sid);
+  var svgEl2    = wrap.querySelector('#bs-svg-' + sid);
+
+  function initProgress() {
+    if (!thumbEl || !svgEl2) return;
+
+    var off = parseFloat(svgEl2.dataset.offset) || 0;
+    var rx  = parseFloat(svgEl2.dataset.radius) || 0;
+    var tw  = thumbEl.offsetWidth;
+    var th  = thumbEl.offsetHeight;
+
+    /* SVG dimensions and position */
+    var svgW = tw + off * 2;
+    var svgH = th + off * 2;
+    svgEl2.setAttribute('width',  svgW);
+    svgEl2.setAttribute('height', svgH);
+    svgEl2.style.left = (-off) + 'px';
+    svgEl2.style.top  = (-off) + 'px';
+
+    /* Rect dimensions — inset by half stroke-width so stroke doesn't clip */
+    var sw   = parseFloat(getComputedStyle(progRect).strokeWidth) || 2;
+    var half = sw / 2;
+    var rX   = half;
+    var rY   = half;
+    var rW   = svgW - sw;
+    var rH   = svgH - sw;
+
+    [trackRect, progRect].forEach(function (r) {
+      if (!r) return;
+      r.setAttribute('x',      rX);
+      r.setAttribute('y',      rY);
+      r.setAttribute('width',  rW);
+      r.setAttribute('height', rH);
+      r.setAttribute('rx',     rx);
+      r.setAttribute('ry',     rx);
+    });
+
+    perimeter = Math.round(2 * (rW + rH));
+    if (!perimeter || !progRect) return;
+    progRect.style.strokeDasharray  = perimeter + 'px';
+    progRect.style.strokeDashoffset = perimeter + 'px';
+  }
+
+  /* ── Pad number ── */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ── Show next-slide thumbnail ── */
+  function showThumb(nextIdx) {
+    thumbImgs.forEach(function (img) { img.style.opacity = '0'; });
+    var t = thumbImgs[nextIdx];
+    if (t) t.style.opacity = '1';
+  }
+
+  /* ── Animate progress border ── */
+  function startProgressAnim() {
+    cancelAnimationFrame(rafTimer);
+    if (!perimeter || !progRect) return;
+    progRect.style.transition = 'none';
+    progRect.style.strokeDashoffset = perimeter + 'px';
+    progStart = performance.now();
+
+    function tick(now) {
+      var elapsed = now - progStart;
+      var ratio   = Math.min(elapsed / SPEED, 1);
+      var offset  = perimeter * (1 - ratio);
+      progRect.style.strokeDashoffset = offset + 'px';
+      if (ratio < 1) rafTimer = requestAnimationFrame(tick);
+    }
+    rafTimer = requestAnimationFrame(tick);
+  }
+
+  function stopProgressAnim() {
+    cancelAnimationFrame(rafTimer);
+  }
+
+  /* ── The split-curtain transition ── */
+  function goTo(nextIdx) {
+    if (nextIdx === current) return;
+    if (isAnimating) return;
+    if (!doLoop && nextIdx >= total) return;
+    if (nextIdx < 0) nextIdx = doLoop ? total - 1 : 0;
+    if (nextIdx >= total) nextIdx = doLoop ? 0 : total - 1;
+
+    isAnimating = true;
+    var outSlide = slides[current];
+    var inSlide  = slides[nextIdx];
+
+    /* ── Incoming slide: start zoomed-in, scale down to normal ── */
+    /* Apply to the actual image wrap elements inside each half */
+    var inTopImgWrap = inSlide.querySelector('.bs-slide-half.top .bs-img-wrap');
+    var inBotImgWrap = inSlide.querySelector('.bs-slide-half.bot .bs-img-wrap');
+
+    /* Reset instantly (no transition) to zoomed state */
+    [inTopImgWrap, inBotImgWrap].forEach(function (el) {
+      if (!el) return;
+      el.style.transition = 'none';
+      el.style.transform  = 'scale(1.12)';
+      el.style.transformOrigin = '50% 50%';
+    });
+
+    /* Make incoming slide visible underneath outgoing */
+    inSlide.classList.add('is-active');
+    inSlide.style.zIndex   = 1;
+    inSlide.style.visibility = 'visible';
+    outSlide.style.zIndex  = 2;
+
+    /* Grab the two halves of the outgoing slide */
+    var topHalf = outSlide.querySelector('.bs-slide-half.top');
+    var botHalf = outSlide.querySelector('.bs-slide-half.bot');
+
+    var halfH = wrap.offsetHeight / 2;
+    var dur   = TRANS;
+
+    /* Reset outgoing halves */
+    [topHalf, botHalf].forEach(function (el) {
+      el.style.transition = 'none';
+      el.style.transform  = 'translateY(0)';
+    });
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        /* Outgoing: split up and down */
+        topHalf.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.76, 0, 0.24, 1)';
+        botHalf.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.76, 0, 0.24, 1)';
+        topHalf.style.transform  = 'translateY(-' + halfH + 'px)';
+        botHalf.style.transform  = 'translateY(' + halfH + 'px)';
+
+        /* Incoming: zoom from 1.12 → 1.0 in sync */
+        var zoomEase = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        [inTopImgWrap, inBotImgWrap].forEach(function (el) {
+          if (!el) return;
+          el.style.transition   = 'transform ' + dur + 'ms ' + zoomEase;
+          el.style.transform    = 'scale(1.0)';
+        });
+      });
+    });
+
+    setTimeout(function () {
+      /* Clean up outgoing slide */
+      outSlide.classList.remove('is-active');
+      outSlide.style.zIndex     = '';
+      outSlide.style.visibility = 'hidden';
+      topHalf.style.transition  = 'none';
+      botHalf.style.transition  = 'none';
+      topHalf.style.transform   = 'translateY(0)';
+      botHalf.style.transform   = 'translateY(0)';
+
+      /* Clean up incoming slide zoom styles so future transitions start clean */
+      [inTopImgWrap, inBotImgWrap].forEach(function (el) {
+        if (!el) return;
+        el.style.transition  = 'none';
+        el.style.transform   = 'scale(1.0)';
+      });
+
+      inSlide.style.zIndex    = '';
+      inSlide.style.visibility = '';
+
+      current     = nextIdx;
+      isAnimating = false;
+
+      var after = (current + 1) % total;
+      showThumb(after);
+      counterEl && (counterEl.textContent = pad(current + 1));
+      startProgressAnim();
+      revealActiveContent();
+    }, dur + 20);
+  }
+
+  /* ── Autoplay ── */
+  function startAuto() {
+    if (!doAuto) return;
+    clearInterval(autoTimer);
+    autoTimer = setInterval(function () { goTo(current + 1); }, SPEED);
+  }
+
+  function stopAuto() { clearInterval(autoTimer); }
+
+  /* ── Swipe support ── */
+  var touchX = 0;
+  wrap.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].screenX; }, { passive: true });
+  wrap.addEventListener('touchend', function (e) {
+    var diff = touchX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 50) { stopAuto(); goTo(current + (diff > 0 ? 1 : -1)); startAuto(); }
+  });
+
+  /* ── Pause on hover ── */
+  if (pauseHov) {
+    wrap.addEventListener('mouseenter', function () { stopAuto(); stopProgressAnim(); });
+    wrap.addEventListener('mouseleave', function () { startProgressAnim(); startAuto(); });
+  }
+
+  /* ── Thumbnail click → advance ── */
+  if (thumbEl) {
+    thumbEl.addEventListener('click', function () {
+      stopAuto();
+      goTo(current + 1);
+      startAuto();
+    });
+  }
+
+  /* ── Init ── */
+  window.addEventListener('load', function () {
+    initProgress();
+    var firstNext = 1 % total;
+    showThumb(firstNext);
+    counterEl && (counterEl.textContent = pad(1));
+    startProgressAnim();
+    startAuto();
+    prepareTextReveal();
+    observeBannerReveal();
+  });
+
+  /* Re-split heading lines when switching to mobile/desktop in theme editor */
+  var lastW = window.innerWidth;
+  window.addEventListener(
+    'resize',
+    function () {
+      if (!doTextReveal) return;
+      var w = window.innerWidth;
+      if (Math.abs(w - lastW) < 20) return;
+      lastW = w;
+
+      slides.forEach(function (slide) {
+        var content = slide.querySelector('.bs-content[data-bs-reveal]');
+        if (!content || !content.dataset.originalHtml) return;
+        content.classList.remove('is-revealed');
+        content.innerHTML = content.dataset.originalHtml;
+        // remove prepared flags so we can re-wrap
+        var nodes = content.querySelectorAll('[data-reveal-prepared]');
+        nodes.forEach(function (n) { n.removeAttribute('data-reveal-prepared'); });
+        var heading = content.querySelector('.bs-heading');
+        if (heading) heading.removeAttribute('data-reveal-prepared');
+      });
+
+      prepareTextReveal();
+      revealActiveContent();
+    },
+    { passive: true }
+  );
+
+  /* Handle resize */
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(initProgress, 200);
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Banner Slider",
+  "tag": "section",
+  "class": "banner-slider-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "🖼️ Layout & Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop Height (px)",
+      "min": 300, "max": 1000, "step": 10,
+      "default": 620
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile Height (px)",
+      "min": 200, "max": 700, "step": 10,
+      "default": 460
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image Fit",
+      "options": [
+        { "value": "cover",   "label": "Cover" },
+        { "value": "contain", "label": "Contain" },
+        { "value": "fill",    "label": "Stretch" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image Focal Point",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "top center",    "label": "Top" },
+        { "value": "bottom center", "label": "Bottom" },
+        { "value": "center left",   "label": "Left" },
+        { "value": "center right",  "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "range",
+      "id": "section_margin_top",
+      "label": "Section Top Margin (px)",
+      "min": 0, "max": 100, "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_margin_bottom",
+      "label": "Section Bottom Margin (px)",
+      "min": 0, "max": 100, "step": 4,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "section_border_radius",
+      "label": "Section Border Radius (px)",
+      "min": 0, "max": 40, "step": 2,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "🎞️ Transition & Autoplay"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Curtain Split Duration (ms)",
+      "min": 400, "max": 1800, "step": 100,
+      "default": 900
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay Interval (seconds)",
+      "min": 3, "max": 15, "step": 1,
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on Hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop Slides",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "🎨 Global Overlay"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Colour",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay Opacity (%)",
+      "min": 0, "max": 90, "step": 5,
+      "default": 35
+    },
+    {
+      "type": "header",
+      "content": "📝 Typography"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Font Family",
+      "options": [
+        { "value": "inherit",                     "label": "Theme Default" },
+        { "value": "'Georgia', serif",            "label": "Georgia" },
+        { "value": "'Garamond', serif",           "label": "Garamond" },
+        { "value": "'Helvetica Neue', sans-serif","label": "Helvetica Neue" },
+        { "value": "'Futura', sans-serif",        "label": "Futura" }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML Tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "header",
+      "content": "✨ Scroll text reveal"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_text_reveal",
+      "label": "Animate banner text on first view (slide up from below)",
+      "default": true,
+      "info": "KCA-style text reveal when the banner enters the viewport."
+    },
+    {
+      "type": "range",
+      "id": "text_reveal_duration",
+      "label": "Reveal duration (ms)",
+      "min": 400,
+      "max": 1400,
+      "step": 50,
+      "default": 1200,
+      "visible_if": "{{ section.settings.enable_text_reveal }}"
+    },
+    {
+      "type": "range",
+      "id": "text_reveal_stagger",
+      "label": "Delay between lines (ms)",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "default": 120,
+      "visible_if": "{{ section.settings.enable_text_reveal }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading Size – Desktop (px)",
+      "min": 20, "max": 120, "step": 2,
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "label": "Heading Size – Mobile (px)",
+      "min": 16, "max": 72, "step": 2,
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading Weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" },
+        { "value": "900", "label": "Black" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_height",
+      "label": "Heading Line Height",
+      "default": "1.1"
+    },
+    {
+      "type": "range",
+      "id": "heading_max_width",
+      "label": "Heading Max Width (px)",
+      "min": 200, "max": 1200, "step": 20,
+      "default": 640
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Colour (global)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_font_size",
+      "label": "Eyebrow Font Size (px)",
+      "min": 10, "max": 28, "step": 1,
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_font_weight",
+      "label": "Eyebrow Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow Colour",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_letter_spacing",
+      "label": "Eyebrow Letter Spacing (px)",
+      "min": 0, "max": 10, "step": 0.5,
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_text_transform",
+      "label": "Eyebrow Transform",
+      "options": [
+        { "value": "none",      "label": "None" },
+        { "value": "uppercase", "label": "UPPERCASE" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "subtext_font_size",
+      "label": "Subtext Font Size (px)",
+      "min": 12, "max": 32, "step": 1,
+      "default": 17
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subtext Colour",
+      "default": "#eeeeee"
+    },
+    {
+      "type": "range",
+      "id": "subtext_max_width",
+      "label": "Subtext Max Width (px)",
+      "min": 200, "max": 900, "step": 20,
+      "default": 520
+    },
+    {
+      "type": "header",
+      "content": "📐 Content Position & Padding"
+    },
+    {
+      "type": "select",
+      "id": "content_vertical_align",
+      "label": "Vertical Position",
+      "options": [
+        { "value": "flex-start", "label": "Top" },
+        { "value": "center",     "label": "Middle" },
+        { "value": "flex-end",   "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_horizontal_align",
+      "label": "Horizontal Position",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center",     "label": "Center" },
+        { "value": "flex-end",   "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text Align",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right",  "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "content_padding_vertical",
+      "label": "Content Top/Bottom Padding (px)",
+      "min": 10, "max": 120, "step": 5,
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "content_padding_horizontal",
+      "label": "Content Left/Right Padding (px)",
+      "min": 10, "max": 200, "step": 5,
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "🔘 Buttons (Global Style)"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Button Font Size (px)",
+      "min": 10, "max": 24, "step": 1,
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Button Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "range",
+      "id": "button_letter_spacing",
+      "label": "Button Letter Spacing (px)",
+      "min": 0, "max": 6, "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "select",
+      "id": "button_text_transform",
+      "label": "Button Text Transform",
+      "options": [
+        { "value": "none",      "label": "None" },
+        { "value": "uppercase", "label": "UPPERCASE" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_v",
+      "label": "Button Vertical Padding (px)",
+      "min": 6, "max": 28, "step": 2,
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_padding_h",
+      "label": "Button Horizontal Padding (px)",
+      "min": 10, "max": 80, "step": 2,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button Border Radius (px)",
+      "min": 0, "max": 50, "step": 2,
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "button_justify",
+      "label": "Buttons Alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center",     "label": "Center" },
+        { "value": "flex-end",   "label": "Right" }
+      ],
+      "default": "flex-start"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_bg",
+      "label": "Primary Button BG",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_text",
+      "label": "Primary Button Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_border",
+      "label": "Primary Button Border",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_bg_hover",
+      "label": "Primary Button BG (Hover)",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_text_hover",
+      "label": "Primary Button Text (Hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "primary_btn_border_hover",
+      "label": "Primary Button Border (Hover)",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_bg",
+      "label": "Secondary Button BG",
+      "default": "transparent"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_text",
+      "label": "Secondary Button Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_border",
+      "label": "Secondary Button Border",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_bg_hover",
+      "label": "Secondary Button BG (Hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_text_hover",
+      "label": "Secondary Button Text (Hover)",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "secondary_btn_border_hover",
+      "label": "Secondary Button Border (Hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "🖼️ Next Slide Thumbnail"
+    },
+    {
+      "type": "range",
+      "id": "thumb_width",
+      "label": "Thumbnail Width (px)",
+      "min": 60, "max": 240, "step": 4,
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "thumb_height",
+      "label": "Thumbnail Height (px)",
+      "min": 50, "max": 200, "step": 5,
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "nav_bottom_offset",
+      "label": "Navigator Bottom Offset (px)",
+      "min": 10, "max": 100, "step": 2,
+      "default": 32
+    },
+    {
+      "type": "text",
+      "id": "thumb_label_text",
+      "label": "Thumbnail Hover Label",
+      "default": "Next"
+    },
+    {
+      "type": "color",
+      "id": "thumb_label_color",
+      "label": "Thumbnail Label Colour",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "thumb_label_font_size",
+      "label": "Thumbnail Label Font Size (px)",
+      "min": 10, "max": 24, "step": 1,
+      "default": 13
+    },
+    {
+      "type": "select",
+      "id": "thumb_label_font_weight",
+      "label": "Thumbnail Label Font Weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-Bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "thumb_label_letter_spacing",
+      "label": "Thumbnail Label Letter Spacing (px)",
+      "min": 0, "max": 6, "step": 0.5,
+      "default": 1
+    },
+    {
+      "type": "select",
+      "id": "thumb_label_text_transform",
+      "label": "Thumbnail Label Transform",
+      "options": [
+        { "value": "none",      "label": "None" },
+        { "value": "uppercase", "label": "UPPERCASE" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "⬜ Thumbnail Border Progress"
+    },
+    {
+      "type": "range",
+      "id": "thumb_border_width",
+      "label": "Border Stroke Width (px)",
+      "min": 1, "max": 6, "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "thumb_border_offset",
+      "label": "Border Offset from Thumbnail (px)",
+      "min": 0, "max": 16, "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "thumb_border_radius",
+      "label": "Border Corner Radius (px)",
+      "min": 0, "max": 20, "step": 1,
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "thumb_border_color",
+      "label": "Progress Border Colour",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "thumb_border_track_color",
+      "label": "Track Border Colour (background)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "🔢 Slide Counter"
+    },
+    {
+      "type": "color",
+      "id": "counter_color",
+      "label": "Counter Colour",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "counter_font_size",
+      "label": "Counter Font Size (px)",
+      "min": 10, "max": 28, "step": 1,
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "counter_font_weight",
+      "label": "Counter Font Weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "600", "label": "Semi-Bold" }
+      ],
+      "default": "300"
+    },
+    {
+      "type": "range",
+      "id": "counter_line_width",
+      "label": "Counter Line Width (px)",
+      "min": 20, "max": 120, "step": 4,
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "🖼️ Images"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Desktop Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile Image (optional – falls back to desktop)"
+        },
+        {
+          "type": "color",
+          "id": "fallback_bg",
+          "label": "Fallback Background Colour",
+          "default": "#111111"
+        },
+        {
+          "type": "header",
+          "content": "🎨 Per-Slide Overlay Override"
+        },
+        {
+          "type": "checkbox",
+          "id": "custom_overlay",
+          "label": "Use custom overlay for this slide",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "overlay_color_custom",
+          "label": "Custom Overlay Colour",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity_custom",
+          "label": "Custom Overlay Opacity (%)",
+          "min": 0, "max": 90, "step": 5,
+          "default": 35
+        },
+        {
+          "type": "header",
+          "content": "📝 Content"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow / Label",
+          "placeholder": "Welcome To"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Your Headline Here"
+        },
+        {
+          "type": "checkbox",
+          "id": "custom_heading_color",
+          "label": "Override heading colour for this slide",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "heading_color_custom",
+          "label": "Slide Heading Colour Override",
+          "default": "#ffffff"
+        },
+        {
+          "type": "textarea",
+          "id": "subtext",
+          "label": "Subtext / Description"
+        },
+        {
+          "type": "header",
+          "content": "🔘 Button 1 (Primary)"
+        },
+        {
+          "type": "text",
+          "id": "btn1_label",
+          "label": "Button 1 Label",
+          "default": "Explore"
+        },
+        {
+          "type": "url",
+          "id": "btn1_link",
+          "label": "Button 1 Link"
+        },
+        {
+          "type": "header",
+          "content": "🔘 Button 2 (Secondary)"
+        },
+        {
+          "type": "text",
+          "id": "btn2_label",
+          "label": "Button 2 Label"
+        },
+        {
+          "type": "url",
+          "id": "btn2_link",
+          "label": "Button 2 Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner Slider",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Welcome To",
+            "heading": "Tentwenty",
+            "btn1_label": "Explore"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Discover",
+            "heading": "Our Portfolio",
+            "btn1_label": "View Work"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Experience",
+            "heading": "Luxury Living",
+            "btn1_label": "Learn More"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Contact",
+            "heading": "Work With Us",
+            "btn1_label": "Get In Touch"
+          }
+        }
+      ]
+    }
+  ],
+  "max_blocks": 10
+}
+{% endschema %}
+ 
